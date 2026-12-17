@@ -52,7 +52,7 @@ Run `PYTHONPATH=backend .venv/bin/pytest -q backend/tests` for tests and `npm --
 
 ## Managed cloud hosting
 
-Use the [Railway deployment guide](docs/railway.md) for a managed HTTPS dashboard, an always-running browser worker, and persistent PostgreSQL and Chromium storage.
+Use the [Render Blueprint guide](docs/render.md) or the [Railway deployment guide](docs/railway.md) for a managed HTTPS dashboard, an always-running browser worker, and persistent PostgreSQL and Chromium storage.
 
 ## Ubuntu VPS
 

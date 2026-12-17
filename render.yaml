@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: tpo-sentinel
+    runtime: docker
+    region: singapore
+    plan: standard
+    dockerfilePath: ./deployment/backend.Dockerfile
+    healthCheckPath: /api/health
+    autoDeployTrigger: "off"
+    disk:
+      name: vierp-browser
+      mountPath: /state
+      sizeGB: 2
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: tpo-sentinel-db
+          property: connectionString
+      - key: CONFIG_ENCRYPTION_KEY
+        sync: false
+      - key: DASHBOARD_PASSWORD_HASH
+        sync: false
+      - key: VNC_PASSWORD
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
+
+databases:
+  - name: tpo-sentinel-db
+    region: singapore
+    plan: 0.1c-256mb
+    diskSizeGB: 1
+    ipAllowList: []
