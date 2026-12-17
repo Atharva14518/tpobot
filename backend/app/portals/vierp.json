@@ -1,0 +1,57 @@
+{
+  "login_url": "https://tpo.vierp.in/",
+  "listing_url": "https://tpo.vierp.in/apply_company",
+  "listing_response_url": "https://tpoapi.vierp.in/TPOCompanyScheduling/apply_company",
+  "listing_method": "POST",
+  "empty_message_prefix": "No Scheduled Company Found As Per Your Batch/Year Of Passing",
+  "login_text": "SIGN IN",
+  "success_value": "200",
+  "items_field": "company_list",
+  "id_field": "id",
+  "company_field": "Company_name",
+  "deadline_date_field": "regEnddate",
+  "deadline_time_field": "regEndtime",
+  "fields": {
+    "placement_type": "placementtype",
+    "company_type": "companytype",
+    "internship_type": "internshiptype"
+  },
+  "details": {
+    "response_url": "https://tpoapi.vierp.in/TPOCompanyScheduling/CompanyofferingInfo",
+    "path": "/company-info",
+    "card_selector": ".v-card",
+    "button_name": "More",
+    "fields": {
+      "job_description": "job_description",
+      "work_mode": "placement_mode",
+      "locations": "locations",
+      "additional_instructions": "remark"
+    },
+    "table_fields": {
+      "eligibility_criteria": [
+        "criteria",
+        [
+          "degree",
+          "program",
+          "percentage"
+        ]
+      ],
+      "eligible_programs": [
+        "programlist",
+        [
+          "org",
+          "program",
+          "year"
+        ]
+      ],
+      "selection_process": [
+        "selction_procedure",
+        [
+          "round_number",
+          "companyround",
+          "date"
+        ]
+      ]
+    }
+  }
+}

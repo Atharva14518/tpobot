@@ -1,0 +1,89 @@
+x-backend: &backend
+  build:
+    context: .
+    dockerfile: deployment/backend.Dockerfile
+    target: backend
+  image: tpo-sentinel-backend:local
+  env_file: .env
+  environment: &backend-env
+    DATABASE_URL: postgresql+psycopg://sentinel:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/sentinel
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sentinel
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      POSTGRES_DB: sentinel
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sentinel -d sentinel"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  migrate:
+    <<: *backend
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *backend
+    restart: unless-stopped
+    command: ["uvicorn", "app.api:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  browser:
+    <<: *backend
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 45s
+    command: ["/usr/local/bin/browser-desktop"]
+    environment:
+      <<: *backend-env
+      BROWSER_PROFILE_DIR: /state/chromium
+      DIAGNOSTIC_DIR: /state/diagnostics
+      BROWSER_HEADLESS: "0"
+      BROWSER_CHANNEL: ""
+      CHROMIUM_SANDBOX: ${CHROMIUM_SANDBOX:-1}
+    security_opt:
+      - no-new-privileges:true
+      - seccomp=./deployment/playwright-seccomp.json
+    shm_size: 512mb
+    volumes:
+      - browser_profile:/state
+    ports:
+      - "127.0.0.1:5900:5900"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: deployment/frontend.Dockerfile
+    restart: unless-stopped
+    environment:
+      SENTINEL_DOMAIN: ${SENTINEL_DOMAIN:?Set SENTINEL_DOMAIN}
+      NGINX_ENVSUBST_FILTER: "^SENTINEL_DOMAIN$"
+    ports: ["80:80", "443:443"]
+    volumes:
+      - /etc/letsencrypt:/certs:ro
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  database: {}
+  browser_profile: {}
